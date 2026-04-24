@@ -1,0 +1,120 @@
+# Banking regulator feeds. Add/remove/reweight freely.
+# Each feed: name, url, tags (optional), enabled (default true).
+# URLs marked (verified) were confirmed against the regulator's own RSS index.
+# URLs marked (verify) should be opened in a browser once before enabling.
+
+feeds:
+  # --- U.S. Federal Reserve (verified from federalreserve.gov/feeds/feeds.htm) ---
+  - name: "Fed — Press Releases (Banking & Consumer Regulatory)"
+    url: "https://www.federalreserve.gov/feeds/press_bcreg.xml"
+    tags: [fed, regulation, press]
+
+  - name: "Fed — Enforcement Actions"
+    url: "https://www.federalreserve.gov/feeds/press_enforcement.xml"
+    tags: [fed, enforcement]
+
+  - name: "Fed — SR/CA Letters & Supervision Manuals"
+    url: "https://www.federalreserve.gov/feeds/bankinginfo-rss.xml"
+    tags: [fed, sr-letter, guidance]
+
+  - name: "Fed — All Speeches & Testimony"
+    url: "https://www.federalreserve.gov/feeds/speeches_and_testimony.xml"
+    tags: [fed, speech]
+
+  - name: "Fed — Regulatory Reform"
+    url: "https://www.federalreserve.gov/feeds/regreform.xml"
+    tags: [fed, regulation]
+
+  - name: "Fed — Vice Chair for Supervision Bowman"
+    url: "https://www.federalreserve.gov/feeds/m_w_Bowman.xml"
+    tags: [fed, speech, supervision]
+
+  - name: "Fed — All Press Releases (firehose)"
+    url: "https://www.federalreserve.gov/feeds/press_all.xml"
+    tags: [fed, press]
+    enabled: false  # noisy; enable if you want everything
+
+  - name: "Fed — FEDS Notes (research)"
+    url: "https://www.federalreserve.gov/feeds/feds_notes.xml"
+    tags: [fed, research]
+    enabled: false
+
+  # --- OCC (verified from occ.treas.gov/rss/index-rss.html) ---
+  - name: "OCC — Bulletins"
+    url: "https://www.occ.treas.gov/rss/occ_bulletins.xml"
+    tags: [occ, guidance, bulletin]
+
+  - name: "OCC — News Releases"
+    url: "https://www.occ.treas.gov/rss/occ_news.xml"
+    tags: [occ, press]
+
+  - name: "OCC — Speeches"
+    url: "https://www.occ.treas.gov/rss/occ-speeches.xml"
+    tags: [occ, speech]
+
+  - name: "OCC — Congressional Testimony"
+    url: "https://www.occ.treas.gov/rss/occ-congressional-testimony.xml"
+    tags: [occ, testimony]
+
+  # --- FDIC (verify URL before enabling) ---
+  - name: "FDIC — Press Releases"
+    url: "https://www.fdic.gov/news/press-releases/rss.xml"
+    tags: [fdic, press]
+    enabled: false
+
+  # --- BIS / Basel Committee (verify URL before enabling) ---
+  - name: "BIS — Press Releases"
+    url: "https://www.bis.org/list/press_releases/index.rss"
+    tags: [bis, press]
+    enabled: false
+
+  - name: "BIS — Central Bankers' Speeches"
+    url: "https://www.bis.org/doclist/cbspeeches.rss"
+    tags: [bis, speech]
+    enabled: false
+
+# Keyword scoring: matches are additive, case-insensitive, whole-word where
+# reasonable (bare alphanumerics) and substring otherwise (things like "SR 11-7"
+# contain hyphens and spaces so need substring matching).
+# Tune these for your area. The scorer is intentionally dumb — it's meant to
+# cast a wide net and let Copilot do the real filtering downstream.
+relevance:
+  keywords:
+    # Tier 1: directly your area (weight 5)
+    "counterparty credit risk": 5
+    "potential future exposure": 5
+    "PFE": 5
+    "SA-CCR": 5
+    "IMM": 5
+    "internal models methodology": 5
+    "credit valuation adjustment": 5
+    "CVA": 5
+    "SR 11-7": 5
+    "model risk management": 5
+    # Tier 2: adjacent (weight 3)
+    "CCAR": 3
+    "DFAST": 3
+    "stress test": 3
+    "stress testing": 3
+    "Basel": 3
+    "regulatory capital": 3
+    "market risk": 3
+    "derivatives": 3
+    "initial margin": 3
+    "variation margin": 3
+    "central counterparty": 3
+    "CCP": 3
+    "XVA": 3
+    # Tier 3: contextual (weight 1-2)
+    "liquidity": 1
+    "large bank": 1
+    "supervision": 1
+    "risk-based capital": 2
+    "U.S. Bancorp": 2
+    "U.S. Bank": 2
+  threshold: 3  # min score to flag as Relevant
+
+output:
+  digest_dir: "./digests"
+  state_db: "./state.sqlite"
+  lookback_days: 14  # on first sight, ignore items older than this
